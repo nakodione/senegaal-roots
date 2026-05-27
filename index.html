@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#1A1714"/>
+<title>Senegaal Roots</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#C9963A;--gold-l:#F0D08A;--gold-p:#FDF6E3;
+  --green:#1D6B4F;--green-l:#2D9E75;--green-p:#E8F5EF;
+  --terra:#C25A35;--indigo:#3B3284;
+  --bg:#FAFAF7;--surf:#FFFFFF;--surf2:#F5F3EE;
+  --txt:#1A1714;--txt2:#5A5650;--txt3:#9A9490;
+  --bdr:#E8E4DA;--bdr2:#D4CFC2;
+  --shadow:0 2px 20px rgba(26,23,20,0.10);
+  --r:12px;--rs:8px;
+  --safe-top: env(safe-area-inset-top,0px);
+  --safe-bot: env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);overflow:hidden}
+
+/* ===== DESKTOP LAYOUT ===== */
+#app{display:grid;grid-template-columns:300px 1fr;grid-template-rows:56px 1fr;height:100vh}
+#header{grid-column:1/-1;background:var(--txt);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:200;padding-top:var(--safe-top)}
+.logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--gold);white-space:nowrap}
+.tagline{font-size:9px;color:#555;letter-spacing:1.2px;text-transform:uppercase;border-left:1px solid #333;padding-left:10px;white-space:nowrap}
+.hdr-spc{flex:1}
+.hdr-badge{background:#1e1b18;border:1px solid #333;border-radius:var(--rs);padding:3px 9px;font-size:10px;color:var(--gold-l);white-space:nowrap}
+.hdr-badge span{font-weight:600}
+.lang-toggle{display:flex;gap:3px}
+.lang-btn{padding:3px 8px;border-radius:20px;border:1px solid #333;background:transparent;color:#555;font-size:10px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;min-width:34px;min-height:28px}
+.lang-btn.active{background:var(--gold);border-color:var(--gold);color:var(--txt)}
+#mob-menu-btn{display:none;background:transparent;border:none;color:var(--gold);font-size:18px;cursor:pointer;padding:6px;min-width:36px;min-height:36px}
+
+/* SIDEBAR */
+#sidebar{background:var(--surf);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden;z-index:100;transition:transform .3s}
+#sidebar-top{padding:10px;border-bottom:1px solid var(--bdr)}
+#search-wrap{position:relative;margin-bottom:8px}
+#search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:12px}
+#search-input{width:100%;padding:8px 8px 8px 30px;border:1px solid var(--bdr);border-radius:var(--rs);font-size:12px;background:var(--surf2);color:var(--txt);font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;min-height:38px}
+#search-input:focus{border-color:var(--green-l);background:#fff}
+#filters{display:flex;flex-wrap:wrap;gap:4px}
+.fp{padding:3px 9px;border-radius:20px;border:1px solid var(--bdr2);background:var(--surf);font-size:10px;color:var(--txt2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;min-height:26px}
+.fp:hover{border-color:var(--green);color:var(--green)}
+.fp.active{background:var(--green);border-color:var(--green);color:#fff}
+#site-list{flex:1;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch}
+#site-list::-webkit-scrollbar{width:3px}
+#site-list::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+.sc{padding:10px 10px 10px 13px;border-radius:var(--rs);border:1px solid var(--bdr);margin-bottom:6px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.sc.cat-unesco::before{background:var(--green)}
+.sc.cat-musee::before{background:var(--indigo)}
+.sc.cat-colonial::before{background:var(--terra)}
+.sc.cat-art::before{background:var(--gold)}
+.sc.cat-nature::before{background:#2D6A4F}
+.sc.cat-ecole::before{background:#7B3F8C}
+.sc.cat-resistance::before{background:#8B1A1A}
+.sc:hover{background:var(--surf2);transform:translateX(2px)}
+.sc.selected{border-color:var(--green-l);background:var(--green-p)}
+.sc-cat{font-size:9px;text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:2px}
+.sc.cat-unesco .sc-cat{color:var(--green)}
+.sc.cat-musee .sc-cat{color:var(--indigo)}
+.sc.cat-colonial .sc-cat{color:var(--terra)}
+.sc.cat-art .sc-cat{color:var(--gold)}
+.sc.cat-nature .sc-cat{color:#2D6A4F}
+.sc.cat-ecole .sc-cat{color:#7B3F8C}
+.sc.cat-resistance .sc-cat{color:#8B1A1A}
+.sc-name{font-size:12px;font-weight:500;color:var(--txt);line-height:1.3}
+.sc-region{font-size:10px;color:var(--txt3);margin-top:2px;display:flex;align-items:center;gap:3px}
+#empty{display:none;padding:28px 16px;text-align:center}
+#empty i{font-size:28px;color:var(--bdr2);margin-bottom:8px;display:block}
+#empty p{font-size:12px;color:var(--txt3)}
+
+/* MAP */
+#map-area{position:relative;overflow:hidden}
+#map{width:100%;height:100%}
+
+/* MAP MODE BAR */
+#mode-bar{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:500;display:flex;background:rgba(255,255,255,.97);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.mb{padding:7px 13px;font-size:11px;font-weight:500;border:none;background:transparent;color:var(--txt2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap;border-right:1px solid var(--bdr);min-height:36px}
+.mb:last-child{border-right:none}
+.mb.active{background:var(--txt);color:var(--gold)}
+
+/* LEGEND */
+#legend{position:absolute;bottom:36px;left:12px;z-index:400;background:rgba(255,255,255,.95);border:1px solid var(--bdr);border-radius:var(--rs);padding:8px 11px;box-shadow:var(--shadow)}
+.li{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--txt2);margin-bottom:3px}
+.li:last-child{margin:0}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* 3D HINT */
+#hint3d{position:absolute;bottom:36px;right:12px;z-index:400;background:rgba(26,23,20,.85);border-radius:var(--rs);padding:6px 10px;font-size:10px;color:var(--gold);display:none;align-items:center;gap:5px}
+#hint3d.show{display:flex}
+
+/* AUDIO BTN */
+#audio-fab{position:absolute;bottom:90px;right:12px;z-index:400;width:44px;height:44px;border-radius:50%;background:var(--gold);border:none;color:var(--txt);font-size:16px;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;justify-content:center;transition:all .2s}
+#audio-fab.visible{display:flex}
+#audio-fab.playing{background:var(--terra);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,90,53,.4)}50%{box-shadow:0 0 0 8px rgba(194,90,53,0)}}
+
+/* ADD SITE FAB */
+#add-fab{position:absolute;bottom:36px;right:12px;z-index:400;width:44px;height:44px;border-radius:50%;background:var(--green);border:none;color:#fff;font-size:16px;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:all .2s}
+#add-fab:hover{background:var(--green-l);transform:scale(1.05)}
+
+/* DETAIL PANEL */
+#dp{position:absolute;top:0;right:0;bottom:0;width:340px;background:var(--surf);border-left:1px solid var(--bdr);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:600;box-shadow:-4px 0 24px rgba(0,0,0,.1)}
+#dp.open{transform:translateX(0)}
+#dp-x{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);border:1px solid var(--bdr);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:var(--txt2);z-index:10;min-width:28px;min-height:28px}
+#dp-hero{height:130px;position:relative;overflow:hidden;flex-shrink:0}
+#dp-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,23,20,.9) 0%,transparent 70%)}
+#dp-info{position:absolute;bottom:11px;left:13px;right:38px}
+#dp-cat{font-size:9px;text-transform:uppercase;letter-spacing:.8px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:3px}
+#dp-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;line-height:1.2}
+#dp-year{font-size:10px;color:rgba(255,255,255,.55);margin-top:2px}
+#dp-body{flex:1;overflow-y:auto;padding:13px;-webkit-overflow-scrolling:touch}
+#dp-body::-webkit-scrollbar{width:3px}
+#dp-body::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+.dl{font-size:9px;text-transform:uppercase;letter-spacing:.9px;font-weight:600;color:var(--txt3);margin-bottom:4px}
+.dt{font-size:12px;color:var(--txt2);line-height:1.65;margin-bottom:13px}
+.gps-row{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--surf2);border-radius:var(--rs);border:1px solid var(--bdr);font-family:'DM Mono',monospace;font-size:10px;color:var(--txt2);margin-bottom:6px}
+.gps-row i{color:var(--terra);font-size:11px}
+.nav-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:9px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;text-decoration:none;margin-bottom:13px;min-height:40px}
+.nav-btn:hover{background:var(--green-l)}
+.tags-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:13px}
+.tag{padding:2px 8px;border-radius:20px;background:var(--surf2);border:1px solid var(--bdr);font-size:10px;color:var(--txt2)}
+/* AUDIO ROW */
+.audio-row{display:flex;gap:6px;margin-bottom:13px}
+.audio-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--rs);border:1px solid var(--bdr);background:var(--surf2);font-size:11px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--txt2);transition:all .15s;min-height:38px}
+.audio-btn.playing{background:var(--terra);color:#fff;border-color:var(--terra)}
+.audio-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* AI */
+#ai-wrap{border-top:1px solid var(--bdr);padding:10px;flex-shrink:0;background:var(--gold-p)}
+#ai-head{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.ai-badge{background:var(--txt);color:var(--gold);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+#ai-head span{font-size:10px;color:var(--txt2)}
+.aq-row{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.aq{padding:2px 7px;border:1px solid var(--bdr2);border-radius:20px;background:#fff;font-size:9px;color:var(--txt2);cursor:pointer;font-family:'DM Sans',sans-serif;min-height:24px}
+.aq:hover{border-color:var(--gold);color:var(--gold)}
+#ai-msgs{overflow-y:auto;display:flex;flex-direction:column;gap:5px;min-height:45px;max-height:100px;margin-bottom:7px;-webkit-overflow-scrolling:touch}
+.am{padding:6px 8px;border-radius:6px;font-size:11px;line-height:1.5;max-width:95%}
+.am.user{background:var(--green);color:#fff;align-self:flex-end;border-radius:6px 6px 2px 6px}
+.am.bot{background:#fff;color:var(--txt2);border:1px solid var(--bdr);align-self:flex-start;border-radius:6px 6px 6px 2px}
+#ai-row{display:flex;gap:4px}
+#ai-in{flex:1;padding:7px 8px;border:1px solid var(--bdr);border-radius:var(--rs);font-size:11px;background:#fff;color:var(--txt);font-family:'DM Sans',sans-serif;outline:none;min-height:36px}
+#ai-in:focus{border-color:var(--green-l)}
+#ai-go{padding:7px 10px;background:var(--gold);color:var(--txt);border:none;border-radius:var(--rs);cursor:pointer;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap;min-height:36px;min-width:70px}
+#ai-go:disabled{opacity:.5;cursor:not-allowed}
+
+/* POPUP */
+.maplibregl-popup-content{border-radius:10px!important;padding:0!important;overflow:hidden;border:1px solid var(--bdr)!important;box-shadow:0 4px 20px rgba(0,0,0,.12)!important;font-family:'DM Sans',sans-serif!important}
+.lp{padding:11px;max-width:210px}
+.lp-cat{font-size:9px;text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:3px}
+.lp-nm{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;margin-bottom:4px;color:#1A1714;line-height:1.2}
+.lp-ds{font-size:11px;color:#666;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lp-gp{font-size:9px;color:#aaa;font-family:monospace;margin-bottom:6px}
+.lp-bs{display:flex;gap:4px}
+.lp-b{flex:1;padding:5px;border-radius:5px;border:none;font-size:10px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;min-height:32px}
+.lp-d{background:#1D6B4F;color:#fff}
+.lp-m{background:#F5F3EE;color:#1A1714;border:1px solid #E8E4DA}
+
+/* ADD SITE MODAL */
+#add-modal{position:fixed;inset:0;background:rgba(26,23,20,.7);z-index:900;display:none;align-items:flex-end;justify-content:center}
+#add-modal.open{display:flex}
+#add-form{background:var(--surf);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:480px;padding:20px;padding-bottom:calc(20px + var(--safe-bot));max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.af-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.af-sub{font-size:11px;color:var(--txt3);margin-bottom:16px}
+.af-row{margin-bottom:12px}
+.af-label{font-size:10px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;display:block}
+.af-input{width:100%;padding:9px 11px;border:1px solid var(--bdr);border-radius:var(--rs);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--txt);background:var(--surf2);outline:none;min-height:40px}
+.af-input:focus{border-color:var(--green-l);background:#fff}
+.af-textarea{min-height:80px;resize:vertical}
+.af-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9490' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.af-gps-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.af-btns{display:flex;gap:8px;margin-top:16px}
+.af-cancel{flex:1;padding:10px;border:1px solid var(--bdr);border-radius:var(--rs);background:var(--surf2);color:var(--txt2);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;min-height:42px}
+.af-submit{flex:2;padding:10px;border:none;border-radius:var(--rs);background:var(--green);color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;min-height:42px}
+.community-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:20px;background:#FEF3C7;border:1px solid var(--gold);font-size:9px;color:var(--gold);font-weight:600;margin-bottom:3px}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+#loading.hidden{opacity:0;pointer-events:none}
+.ll{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--gold);margin-bottom:5px}
+.ls{font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+#lb{width:160px;height:2px;background:#2a2520;border-radius:2px;overflow:hidden}
+#lf{height:100%;background:var(--gold);border-radius:2px;width:0;transition:width 2s ease}
+.lm{font-size:10px;color:#333;margin-top:9px}
+
+/* NOTIF */
+#notif{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--txt);color:#fff;padding:8px 16px;border-radius:var(--r);font-size:12px;z-index:9000;transition:transform .3s;white-space:nowrap;pointer-events:none}
+#notif.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .tagline{display:none}
+  #mob-menu-btn{display:flex;align-items:center;justify-content:center}
+  #sidebar{position:fixed;top:0;left:0;bottom:0;width:88vw;max-width:320px;z-index:700;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #sidebar.mob-open{transform:translateX(0)}
+  #mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:699}
+  #mob-overlay.show{display:block}
+  #dp{width:100%;border-left:none;border-top:1px solid var(--bdr);height:92vh;top:auto;right:0;bottom:0;transform:translateY(100%);border-radius:var(--r) var(--r) 0 0;padding-bottom:var(--safe-bot)}
+  #dp.open{transform:translateY(0)}
+  #dp-handle{width:36px;height:4px;border-radius:4px;background:var(--bdr2);margin:8px auto 0;flex-shrink:0}
+  #mode-bar{top:10px;left:8px;right:8px;transform:none;justify-content:center}
+  .mb{padding:6px 10px;font-size:10px;flex:1;justify-content:center}
+  #legend{display:none}
+  #notif{bottom:30px}
+  #audio-fab{bottom:130px}
+  #add-fab{bottom:80px}
+  #hint3d{display:none!important}
+}
+@media(min-width:769px){
+  #dp-handle{display:none}
+  #mob-overlay{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="loading"><div class="ll">🇸🇳 Senegaal Roots</div><div class="ls">Art · Histoire · Décolonisation</div><div id="lb"><div id="lf"></div></div><div class="lm">Chargement de la carte...</div></div>
+<div id="notif"></div>
+<div id="mob-overlay" onclick="closeSidebar()"></div>
+
+<!-- ADD SITE MODAL -->
+<div id="add-modal">
+  <div id="add-form">
+    <div class="af-title">Ajouter un site</div>
+    <div class="af-sub">Contribue à la carte — les Sénégalais connaissent mieux leur histoire 🇸🇳</div>
+    <div class="af-row"><label class="af-label">Nom du site *</label><input class="af-input" id="af-name" placeholder="Ex: Mémorial de ..."/></div>
+    <div class="af-row"><label class="af-label">Catégorie *</label>
+      <select class="af-input af-select" id="af-cat">
+        <option value="unesco">🏛 Patrimoine UNESCO</option>
+        <option value="musee">🎨 Musée & Galerie</option>
+        <option value="colonial">⛓ Site Colonial</option>
+        <option value="art">✨ Art Vivant</option>
+        <option value="ecole">🏫 École & Éducation</option>
+        <option value="resistance">⚔️ Résistance</option>
+        <option value="nature">🌿 Nature & Patrimoine</option>
+      </select></div>
+    <div class="af-row"><label class="af-label">Région / Ville *</label><input class="af-input" id="af-region" placeholder="Ex: Dakar, Saint-Louis, Kaolack..."/></div>
+    <div class="af-gps-row">
+      <div class="af-row"><label class="af-label">Latitude *</label><input class="af-input" id="af-lat" type="number" step="0.0001" placeholder="14.6669"/></div>
+      <div class="af-row"><label class="af-label">Longitude *</label><input class="af-input" id="af-lng" type="number" step="0.0001" placeholder="-17.3983"/></div>
+    </div>
+    <div class="af-row"><label class="af-label">Histoire (description)</label><textarea class="af-input af-textarea" id="af-desc" placeholder="Raconte l'histoire de ce lieu..."></textarea></div>
+    <div class="af-row"><label class="af-label">Signification décoloniale</label><textarea class="af-input af-textarea" id="af-decol" placeholder="Pourquoi ce lieu est-il important pour la décolonisation ?"></textarea></div>
+    <div class="af-row"><label class="af-label">Tags (séparés par virgule)</label><input class="af-input" id="af-tags" placeholder="Ex: Résistance, Art, Islam..."/></div>
+    <div class="af-btns">
+      <button class="af-cancel" onclick="closeAddModal()">Annuler</button>
+      <button class="af-submit" onclick="submitSite()">Ajouter au carte 🗺️</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header id="header">
+    <button id="mob-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="logo">🇸🇳 Senegaal Roots</div>
+    <div class="tagline">Art & Décolonisation · Étudiants américains</div>
+    <div class="hdr-spc"></div>
+    <div class="hdr-badge">🗺️ <span id="hdr-count">0</span> sites</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('fr',this)">FR</button>
+      <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+      <button class="lang-btn" onclick="setLang('wo',this)">WO</button>
+    </div>
+  </header>
+
+  <aside id="sidebar">
+    <div id="sidebar-top">
+      <div id="search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="search-input" placeholder="Chercher site, ville, thème..." oninput="onSearch()"/></div>
+      <div id="filters">
+        <button class="fp active" onclick="setFilter('all',this)">Tout</button>
+        <button class="fp" onclick="setFilter('unesco',this)">🏛 UNESCO</button>
+        <button class="fp" onclick="setFilter('musee',this)">🎨 Musées</button>
+        <button class="fp" onclick="setFilter('colonial',this)">⛓ Colonial</button>
+        <button class="fp" onclick="setFilter('art',this)">✨ Art</button>
+        <button class="fp" onclick="setFilter('ecole',this)">🏫 Écoles</button>
+        <button class="fp" onclick="setFilter('resistance',this)">⚔️ Résistance</button>
+        <button class="fp" onclick="setFilter('nature',this)">🌿 Nature</button>
+      </div>
+    </div>
+    <div id="site-list"></div>
+    <div id="empty"><i class="fa-solid fa-compass"></i><p>Aucun site trouvé.</p></div>
+  </aside>
+
+  <div id="map-area">
+    <div id="map"></div>
+    <div id="mode-bar">
+      <button class="mb active" id="btn-plan" onclick="setMode('plan')"><i class="fa-solid fa-map"></i> Plan 2D</button>
+      <button class="mb" id="btn-satellite" onclick="setMode('satellite')"><i class="fa-solid fa-satellite"></i> Satellite 2D</button>
+      <button class="mb" id="btn-3d" onclick="setMode('3d')"><i class="fa-solid fa-cube"></i> 3D</button>
+    </div>
+    <div id="legend">
+      <div class="li"><div class="ld" style="background:#1D6B4F"></div>UNESCO</div>
+      <div class="li"><div class="ld" style="background:#3B3284"></div>Musées</div>
+      <div class="li"><div class="ld" style="background:#C25A35"></div>Colonial</div>
+      <div class="li"><div class="ld" style="background:#C9963A"></div>Art</div>
+      <div class="li"><div class="ld" style="background:#7B3F8C"></div>Écoles</div>
+      <div class="li"><div class="ld" style="background:#8B1A1A"></div>Résistance</div>
+      <div class="li"><div class="ld" style="background:#2D6A4F"></div>Nature</div>
+    </div>
+    <div id="hint3d"><i class="fa-solid fa-cube"></i> Mode 3D — Ctrl+glisser pour incliner</div>
+    <button id="audio-fab" onclick="toggleFabAudio()" title="Écouter ce site"><i class="fa-solid fa-volume-high"></i></button>
+    <button id="add-fab" onclick="openAddModal()" title="Ajouter un site"><i class="fa-solid fa-plus"></i></button>
+
+    <!-- DETAIL PANEL -->
+    <div id="dp">
+      <div id="dp-handle"></div>
+      <div id="dp-x" onclick="closePanel()"><i class="fa-solid fa-xmark"></i></div>
+      <div id="dp-hero"><div id="dp-ov"></div><div id="dp-info">
+        <div id="dp-cat"></div><div id="dp-name"></div><div id="dp-year"></div>
+      </div></div>
+      <div id="dp-body">
+        <div class="dl">Histoire & Contexte</div><div class="dt" id="dp-desc"></div>
+        <div class="dl">Signification décoloniale</div><div class="dt" id="dp-decol"></div>
+        <div class="dl">Coordonnées GPS</div>
+        <div class="gps-row"><i class="fa-solid fa-location-dot"></i><span id="dp-gps"></span></div>
+        <a id="dp-map" class="nav-btn" target="_blank" href="#"><i class="fa-brands fa-google"></i> Google Maps</a>
+        <div class="dl">Audio Guide</div>
+        <div class="audio-row">
+          <button class="audio-btn" id="audio-fr-btn" onclick="speakSite('fr')"><i class="fa-solid fa-play"></i> Écouter FR</button>
+          <button class="audio-btn" id="audio-en-btn" onclick="speakSite('en')"><i class="fa-solid fa-play"></i> Listen EN</button>
+          <button class="audio-btn" onclick="stopSpeak()"><i class="fa-solid fa-stop"></i> Stop</button>
+        </div>
+        <div class="dl">Tags</div>
+        <div class="tags-row" id="dp-tags"></div>
+      </div>
+      <div id="ai-wrap">
+        <div id="ai-head"><div class="ai-badge">AI</div><span>Guide IA — pose une question</span></div>
+        <div class="aq-row">
+          <button class="aq" onclick="quickQ('Importance décoloniale ?')">Décolonisation</button>
+          <button class="aq" onclick="quickQ('Ce que les étudiants américains doivent savoir ?')">Étudiants</button>
+          <button class="aq" onclick="quickQ('Artistes associés à ce lieu ?')">Artistes</button>
+          <button class="aq" onclick="quickQ('Comment visiter ce site ?')">Visiter</button>
+        </div>
+        <div id="ai-msgs"></div>
+        <div id="ai-row">
+          <input type="text" id="ai-in" placeholder="Ta question..." onkeydown="if(event.key==='Enter')sendAI()"/>
+          <button id="ai-go" onclick="sendAI()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+// ================================================================
+// DATA
+// ================================================================
+const CC={unesco:'#1D6B4F',musee:'#3B3284',colonial:'#C25A35',art:'#C9963A',nature:'#2D6A4F',ecole:'#7B3F8C',resistance:'#8B1A1A'};
+const CL={
+  fr:{unesco:'UNESCO',musee:'Musée',colonial:'Colonial',art:'Art Vivant',nature:'Nature',ecole:'École',resistance:'Résistance'},
+  en:{unesco:'UNESCO',musee:'Museum',colonial:'Colonial',art:'Living Art',nature:'Nature',ecole:'School',resistance:'Resistance'},
+  wo:{unesco:'UNESCO',musee:'Musée',colonial:'Kolonyal',art:'Njebbël',nature:'Réew',ecole:'Daara',resistance:'Njëkk'}
+};
+
+const BASE_SITES=[
+  // UNESCO
+  {id:1,cat:'unesco',lat:14.6669,lng:-17.3983,name:'Île de Gorée',region:'Dakar',year:'UNESCO 1978',gps:'14.6669°N, 17.3983°W',desc:'Île de 45 ha face à Dakar, colonisée successivement par Portugais, Hollandais, Anglais et Français. Plus grand centre de commerce d\'esclaves de la côte atlantique africaine.',decol:'Point de départ de millions d\'Africains vers les Amériques. La "Porte du Non-Retour" symbolise la traite. Lieu mondial de mémoire et réconciliation.',tags:['Traite négrière','Esclavage','Mémoire','Atlantique'],h:'#1D3A2F'},
+  {id:2,cat:'unesco',lat:16.0167,lng:-16.5000,name:'Saint-Louis (N\'Dar)',region:'Saint-Louis',year:'UNESCO 2000',gps:'16.0167°N, 16.5000°W',desc:'Fondée en 1659, première ville coloniale française en Afrique. Première capitale du Sénégal et de toute l\'AOF. Carrefour Islam, christianisme, métissage sénégambien.',decol:'Centre du pouvoir colonial pour l\'Afrique de l\'Ouest. Les "Signares" — femmes métisses négociant avec les colons — incarnent une résistance culturelle unique.',tags:['AOF','Architecture coloniale','Signares','Islam'],h:'#2C4A6E'},
+  {id:3,cat:'unesco',lat:13.6833,lng:-14.9167,name:'Cercles Mégalithiques de Wassu',region:'Kaffrine',year:'UNESCO 2006',gps:'13.6833°N, 14.9167°W',desc:'93 monuments mégalithiques datant de 300 av. J.-C. Parmi les plus grandes concentrations mégalithiques mondiales.',decol:'Preuve irréfutable de civilisations sénégambiennes organisées AVANT la colonisation, contredisant le mythe d\'une Afrique "sans histoire".',tags:['Précolonial','Mégalithes','Archéologie'],h:'#3D2B1A'},
+  {id:4,cat:'unesco',lat:13.8167,lng:-16.5167,name:'Delta du Saloum',region:'Fatick',year:'UNESCO 2011',gps:'13.8167°N, 16.5167°W',desc:'Delta habité depuis 2000 ans par les Sérères. 200 amas coquilliers dont des sépultures royales. Mangroves sacrées.',decol:'Territoire sacré des Sérères qui ont résisté à l\'islamisation forcée. Ces amas sont l\'équivalent sénégalais des pyramides.',tags:['Sérères','Mangroves','Amas coquilliers','Royauté'],h:'#1A3D2E'},
+  {id:5,cat:'unesco',lat:12.5500,lng:-12.2000,name:'Pays Bassari (Kédougou)',region:'Kédougou',year:'UNESCO 2012',gps:'12.5500°N, 12.2000°W',desc:'Paysage multiculturel abritant Bassari, Peul et Bedik dans les collines. Pratiques agropastorales millénaires, rituels d\'initiation.',decol:'Peuples ayant conservé leurs cultures autochtones face aux colons. Exemple rare de préservation identitaire totale.',tags:['Bassari','Peul','Bedik','Rituels','Initiation'],h:'#2D4A1E'},
+  {id:6,cat:'unesco',lat:14.8527,lng:-17.0000,name:'Parc des Oiseaux du Djoudj',region:'Saint-Louis',year:'UNESCO 1981',gps:'14.8527°N, 17.0000°W',desc:'3e réserve ornithologique mondiale. 1,5 million d\'oiseaux migrateurs annuels. 400 espèces.',decol:'Sa préservation illustre le passage d\'une gestion coloniale à une souveraineté environnementale africaine.',tags:['Ornithologie','Migration','Biodiversité'],h:'#1A3A4A'},
+  // MUSÉES
+  {id:7,cat:'musee',lat:14.6633,lng:-17.4381,name:'Musée IFAN Théodore Monod',region:'Dakar',year:'Fondé 1938',gps:'14.6633°N, 17.4381°W',desc:'Institut Fondamental d\'Afrique Noire. Collections de masques, sculptures, textiles et instruments de toute l\'Afrique de l\'Ouest.',decol:'Fondé par des Français, reconquis intellectuellement par Cheikh Anta Diop. Aujourd\'hui lieu de réappropriation du savoir africain.',tags:['Cheikh Anta Diop','Art traditionnel','Ethnographie'],h:'#2B2361'},
+  {id:8,cat:'musee',lat:14.7245,lng:-17.4676,name:'Musée des Civilisations Noires',region:'Dakar',year:'Inauguré 2018',gps:'14.7245°N, 17.4676°W',desc:'14 000 m², chef-d\'œuvre architectural inspiré d\'une case ronde. Retrace 3 millions d\'années d\'histoire africaine et de la diaspora.',decol:'Temple de la Négritude, rêve de Senghor réalisé. Le bâtiment même est une déclaration : l\'Afrique a une civilisation, pas seulement une histoire coloniale.',tags:['Négritude','Senghor','Civilisation africaine','Diaspora'],h:'#1A1A4A'},
+  {id:9,cat:'musee',lat:14.6678,lng:-17.3972,name:'Maison des Esclaves',region:'Gorée',year:'Ouvert 1962',gps:'14.6678°N, 17.3972°W',desc:'XVIIIe siècle. Des milliers d\'esclaves attendaient ici leur déportation. La "Porte du Non-Retour" donne sur l\'Atlantique.',decol:'Site le plus visité d\'Afrique subsaharienne. Lieu de recueillement de mandataires africains, présidents et papes.',tags:['Esclavage','Traite atlantique','Porte du Non-Retour','Joseph Ndiaye'],h:'#3A1A0A'},
+  {id:10,cat:'musee',lat:14.7300,lng:-17.4800,name:'Village des Arts de Dakar',region:'Dakar',year:'Actif',gps:'14.7300°N, 17.4800°W',desc:'90 ateliers d\'artistes. Sculpture, peinture, tapisserie, installation. Hub créatif national.',decol:'Né de la vision de Senghor : Dakar capitale culturelle d\'Afrique. Production artistique hors des circuits européens.',tags:['Ateliers','Sculpture','Tapisserie','Senghor'],h:'#4A3A1A'},
+  {id:11,cat:'musee',lat:16.0250,lng:-16.5050,name:'Musée Régional Saint-Louis',region:'Saint-Louis',year:'Fondé 1990',gps:'16.0250°N, 16.5050°W',desc:'Installé dans l\'ancien palais du gouverneur colonial. Collections sur les Signares et les premières communes.',decol:'L\'ironie : le palais colonial est maintenant l\'espace où les Sénégalais racontent leur propre histoire.',tags:['Gouverneur colonial','Signares','Palais colonial'],h:'#1A2D4A'},
+  {id:12,cat:'musee',lat:14.6950,lng:-17.4400,name:'Galerie Antenna Arts',region:'Dakar Médina',year:'Active',gps:'14.6950°N, 17.4400°W',desc:'Galerie d\'art contemporain africain dans la Médina. Artistes émergents de toute l\'Afrique, résidences artistiques.',decol:'Refuse la logique coloniale du marché de l\'art. Les artistes reprennent le contrôle de leur narratif.',tags:['Art contemporain','Médina','Résidence','Contre-narratif'],h:'#2B1A4A'},
+  // COLONIAL
+  {id:13,cat:'colonial',lat:14.7136,lng:-17.2722,name:'Vieux Rufisque',region:'Rufisque',year:'XIXe siècle',gps:'14.7136°N, 17.2722°W',desc:'L\'une des 4 communes coloniales où les Africains avaient la citoyenneté française. Centre exportation arachides.',decol:'Incarne le paradoxe colonial : citoyens français mais soumis au Code de l\'Indigénat.',tags:['4 Communes','Citoyenneté coloniale','Arachide'],h:'#3A1A0A'},
+  {id:14,cat:'colonial',lat:14.6916,lng:-17.4467,name:'Ancien Gouvernement Général AOF',region:'Dakar',year:'1906',gps:'14.6916°N, 17.4467°W',desc:'Siège de l\'Afrique Occidentale Française. Gouvernait 8 territoires couvrant 4,6 millions de km².',decol:'D\'ici partaient les ordres d\'expropriation, travail forcé et impôts pour des millions d\'Africains.',tags:['AOF','Gouvernement colonial','Travail forcé'],h:'#2A1A0A'},
+  {id:15,cat:'colonial',lat:14.1500,lng:-16.7667,name:'Maison Natale de Senghor',region:'Djilor',year:'Site historique',gps:'14.1500°N, 16.7667°W',desc:'Village natal de Léopold Sédar Senghor (1906–2001), père de la Négritude, premier Président, poète, Académie française.',decol:'Senghor a battu les Français sur leur propre terrain intellectuel. La Négritude est née ici.',tags:['Senghor','Négritude','Sérères','Poésie'],h:'#1A1A2D'},
+  {id:16,cat:'colonial',lat:14.7800,lng:-17.4300,name:'Mémorial Thiaroye 1944',region:'Dakar',year:'1er déc. 1944',gps:'14.7800°N, 17.4300°W',desc:'Tirailleurs Sénégalais massacrés par l\'armée française après avoir réclamé leur solde après avoir libéré la France.',decol:'Symbole absolu de l\'hypocrisie coloniale. Des Africains meurent pour libérer la France, massacrés quand ils réclament leur dû.',tags:['Tirailleurs','WWII','Massacre','Impunité coloniale'],h:'#1A0A0A'},
+  {id:17,cat:'colonial',lat:15.5500,lng:-14.3333,name:'Fort de Podor',region:'Saint-Louis',year:'1744',gps:'15.5500°N, 14.3333°W',desc:'Ancien fort français sur le fleuve Sénégal. Point de pénétration coloniale vers l\'intérieur. Lieu des guerres de résistance du Fouta Tooro.',decol:'El Hadj Omar Tall a lancé ses batailles depuis cette région. Les Toucouleurs ont combattu des décennies.',tags:['Fort colonial','Résistance','Fouta Tooro','El Hadj Omar Tall'],h:'#2D1A0A'},
+  {id:18,cat:'colonial',lat:14.6800,lng:-17.4200,name:'Gare de Thiès — Grève 1947',region:'Thiès',year:'1947–1948',gps:'14.6800°N, 17.4200°W',desc:'Grève historique des cheminots Dakar-Niger de 1947. Immortalisée par Ousmane Sembène dans "Les Bouts de Bois de Dieu".',decol:'Premier grand mouvement de masse africain organisé. Les cheminots ont défié l\'empire colonial par la solidarité.',tags:['Grève 1947','Sembène','Chemin de fer','Résistance ouvrière'],h:'#2A2A2A'},
+  // ÉCOLES
+  {id:19,cat:'ecole',lat:14.7200,lng:-17.1600,name:'École William Ponty',region:'Sébikotane',year:'1937–1965',gps:'14.7200°N, 17.1600°W',desc:'École normale coloniale formant l\'élite de toute l\'AOF. Diplômés : Houphouët-Boigny, Modibo Keïta, Hamani Diori.',decol:'Paradoxe colonial : créée pour former des auxiliaires, elle a produit les leaders de l\'indépendance africaine.',tags:['AOF','Élites africaines','Houphouët-Boigny','Modibo Keïta'],h:'#2D1A0A'},
+  {id:20,cat:'ecole',lat:14.6928,lng:-17.4368,name:'Université Cheikh Anta Diop (UCAD)',region:'Dakar',year:'Fondée 1957',gps:'14.6928°N, 17.4368°W',desc:'Première université d\'Afrique de l\'Ouest, rebaptisée en 1987 en hommage au grand savant. 80 000 étudiants, centre intellectuel continental.',decol:'Cheikh Anta Diop a démontré scientifiquement que les anciens Égyptiens étaient africains noirs — révolution intellectuelle décoloniale mondiale.',tags:['Cheikh Anta Diop','Université','Intellectuels','Afrique noire'],h:'#1A2A4A'},
+  {id:21,cat:'ecole',lat:14.6900,lng:-17.4400,name:'École des Otages (site)',region:'Dakar',year:'1856',gps:'14.6900°N, 17.4400°W',desc:'Première école coloniale au Sénégal créée en 1856. Les fils des chefs africains étaient "pris en otage" pour y être éduqués à la française.',decol:'L\'outil de colonisation culturelle le plus insidieux : séparer les enfants africains de leur culture pour former des "évolués" servants du colonialisme.',tags:['École coloniale','Assimilation','Chefs africains','1856'],h:'#2A1A0A'},
+  {id:22,cat:'ecole',lat:15.6701,lng:-16.0557,name:'Institut islamique de Saint-Louis',region:'Saint-Louis',year:'Fondé 1975',gps:'15.6701°N, 16.0557°W',desc:'Centre d\'enseignement islamique fondé après l\'indépendance. Enseigne l\'arabe, le wolof et les sciences islamiques en parallèle de l\'éducation française.',decol:'Répond au monopole de l\'éducation coloniale française en construisant une alternative islamique africaine autonome.',tags:['Islam','Éducation','Arabe','Wolof','Décolonisation'],h:'#2A3A2A'},
+  {id:23,cat:'ecole',lat:14.7500,lng:-17.3500,name:'Daara (École coranique) — modèle',region:'Sénégal',year:'Tradition séculaire',gps:'14.7500°N, 17.3500°W',desc:'Les daara sont des écoles coraniques traditionnelles qui ont maintenu l\'éducation islamique pendant la colonisation. Centres de résistance culturelle et spirituelle.',decol:'Les daara ont préservé la langue arabe, la culture islamique et l\'identité sénégalaise face à l\'école coloniale française visant l\'assimilation.',tags:['Éducation islamique','Résistance culturelle','Wolof','Tradition'],h:'#3A2A1A'},
+  {id:24,cat:'ecole',lat:14.0000,lng:-16.7500,name:'École des Arts de Dakar',region:'Dakar',year:'Fondée 1960',gps:'14.0000°N, 17.4500°W',desc:'Première école nationale des beaux-arts post-indépendance. A formé les premières générations d\'artistes sénégalais libres. Incubateur de l\'École de Dakar.',decol:'L\'art comme outil de décolonisation : former des artistes africains qui peignent leur propre réalité sans filtre colonial.',tags:['Beaux-arts','École de Dakar','Post-indépendance','Formation'],h:'#4A2A3A'},
+  // RÉSISTANCE
+  {id:25,cat:'resistance',lat:14.6000,lng:-17.1000,name:'Mémorial Lat Dior Diop',region:'Thiès',year:'1886',gps:'14.6000°N, 17.1000°W',desc:'Dernier Damel (roi) du Cayor, mort en combattant la construction du chemin de fer colonial. Symbole de la résistance armée sénégalaise.',decol:'Lat Dior a préféré mourir plutôt que de voir le chemin de fer colonial traverser ses terres. Héros national qui incarne la résistance physique au colonialisme.',tags:['Lat Dior','Résistance armée','Cayor','Chemin de fer'],h:'#4A0A0A'},
+  {id:26,cat:'resistance',lat:12.7500,lng:-16.2667,name:'Mémorial Aline Sitoé Diatta',region:'Casamance',year:'1944',gps:'12.7500°N, 16.2667°W',desc:'Reine-prêtresse Diola, surnommée "Reine de Casamance", qui a dirigé une résistance spirituelle et armée contre les Français. Déportée et morte au Mali.',decol:'Première femme résistante de l\'histoire sénégalaise. A mobilisé tout le peuple Diola autour d\'un mouvement spirituel-politique anti-colonial.',tags:['Aline Sitoé Diatta','Casamance','Résistance féminine','Diola','Spiritualité'],h:'#3A1A1A'},
+  {id:27,cat:'resistance',lat:14.6500,lng:-17.4300,name:'Mosquée de Divinity — Bamba',region:'Dakar',year:'1895–1902',gps:'14.6500°N, 17.4300°W',desc:'Lieu de méditation de Cheikh Ahmadou Bamba avant son exil au Gabon (1895-1902). Il y a écrit des milliers de poèmes en résistance spirituelle.',decol:'Bamba a inventé la résistance par la spiritualité : "Je ne combats pas les Français avec des armes, je les combats avec la foi." Exilé deux fois, il n\'a jamais capitulé.',tags:['Cheikh Ahmadou Bamba','Mourides','Exil','Résistance spirituelle'],h:'#2A1A3A'},
+  {id:28,cat:'resistance',lat:16.5000,lng:-14.7500,name:'Bakel — Résistance du Fouta',region:'Matam',year:'XIXe siècle',gps:'16.5000°N, 14.7500°W',desc:'Région de résistance des Toucouleurs de l\'empire d\'El Hadj Omar Tall contre la pénétration française. Batailles décisives 1855-1864.',decol:'El Hadj Omar Tall a créé le plus grand empire africain de résistance contre la France. Militaire, religieux et politique à la fois.',tags:['El Hadj Omar Tall','Toucouleurs','Empire','Résistance islamique'],h:'#4A1A0A'},
+  {id:29,cat:'resistance',lat:13.4500,lng:-16.5700,name:'Ziguinchor — Résistance Diola',region:'Ziguinchor',year:'XXe siècle',gps:'13.4500°N, 16.5700°W',desc:'Centre du Mouvement des Forces Démocratiques de Casamance (MFDC), résistance armée pour l\'autonomie de la Casamance depuis 1982.',decol:'La Casamance a refusé d\'être absorbée dans l\'État sénégalais post-colonial, revendiquant son identité Diola et ses ressources naturelles.',tags:['MFDC','Casamance','Autonomie','Diola','Post-colonial'],h:'#3A0A0A'},
+  // ART
+  {id:30,cat:'art',lat:14.6850,lng:-17.4450,name:'Dak\'Art — Biennale',region:'Dakar',year:'Depuis 1992',gps:'14.6850°N, 17.4450°W',desc:'La plus grande biennale d\'art contemporain d\'Afrique. 40+ pays, artistes du monde à Dakar tous les 2 ans.',decol:'A inversé la logique coloniale : au lieu que les artistes africains aillent à Paris, le monde vient à Dakar.',tags:['Biennale','Art contemporain','Dakar capitale','Diaspora'],h:'#4A1A3A'},
+  {id:31,cat:'art',lat:14.8527,lng:-15.9718,name:'Grande Mosquée de Touba',region:'Diourbel',year:'Construite 1931',gps:'14.8527°N, 15.9718°W',desc:'Cité sainte Mouride, plus grande mosquée d\'Afrique de l\'Ouest. Grand Magal : 4 millions de pèlerins annuels.',decol:'Cheikh Ahmadou Bamba a vaincu les Français par la foi. Touba est une victoire de la résistance spirituelle africaine.',tags:['Mourides','Cheikh Ahmadou Bamba','Grand Magal'],h:'#1A3A2A'},
+  {id:32,cat:'art',lat:14.7600,lng:-17.3600,name:'Manufacture Tapisserie de Thiès',region:'Thiès',year:'Fondée 1966',gps:'14.7600°N, 17.3600°W',desc:'Manufacture nationale avec maîtres des Gobelins. Tapisseries monumentales d\'artistes africains. Collections à l\'Élysée.',decol:'Récupération d\'une technique coloniale au service de l\'art africain. Senghor transforme l\'outil de l\'oppresseur.',tags:['Tapisserie','Senghor','Gobelins','Art textile'],h:'#4A2A0A'},
+  {id:33,cat:'art',lat:14.7000,lng:-17.3700,name:'Mémorial de Gorée (2024)',region:'Dakar',year:'Lancé janv. 2024',gps:'14.7000°N, 17.3700°W',desc:'Première pierre posée le 6 janvier 2024. Site de "respect, méditation et réflexion" pour les victimes de la traite.',decol:'Le Sénégal prend en main la mémoire de l\'esclavage. Monument de souveraineté mémorielle africaine.',tags:['Mémoire','Traite','Souveraineté','2024'],h:'#1A1A1A'},
+  {id:34,cat:'art',lat:14.7400,lng:-17.4100,name:'Centre Culturel Blaise Senghor',region:'Dakar',year:'Actif',gps:'14.7400°N, 17.4100°W',desc:'Théâtre, concerts, expositions, formation. Hub culturel de référence à Dakar.',decol:'Héritier de la vision de Senghor : culture sénégalaise comme politique d\'État, art pour le peuple.',tags:['Théâtre','Concerts','Culture urbaine'],h:'#1A1A3A'},
+  {id:35,cat:'art',lat:14.7500,lng:-17.4000,name:'École de Dakar (Mouvement)',region:'Dakar',year:'1960–1980',gps:'14.7500°N, 17.4000°W',desc:'Mouvement post-indépendance. Pionniers : Iba Ndiaye, Papa Ibra Tall, Ousmane Sow. Fusion esthétique africaine et techniques modernes.',decol:'Réponse artistique à l\'indépendance politique. Refuse d\'imiter les Européens ET d\'être folklorisé.',tags:['Iba Ndiaye','Papa Ibra Tall','Post-indépendance','Modernisme africain'],h:'#3A1A2D'},
+  {id:36,cat:'art',lat:12.3547,lng:-12.2000,name:'Peintures Rupestres de Kédougou',region:'Kédougou',year:'Préhistorique',gps:'12.3547°N, 12.2000°W',desc:'Grottes ornées de peintures millénaires. Animaux, chasses, figures humaines et symboliques.',decol:'Preuve que l\'art africain précède de millénaires le contact avec l\'Europe.',tags:['Art rupestre','Préhistoire','Identité africaine'],h:'#2D1A08'},
+  {id:37,cat:'art',lat:14.1667,lng:-16.0500,name:'Village de Joal-Fadiouth',region:'Mbour',year:'Patrimoine vivant',gps:'14.1667°N, 16.0500°W',desc:'Village natal de Senghor sur un île de coquillages. Seul cimetière mixte chrétien-musulman au Sénégal. Architecture unique.',decol:'Symbole de la coexistence religieuse africaine, preuve que la tolérance n\'est pas importée d\'Occident mais enracinée dans la tradition sénégalaise.',tags:['Senghor','Coexistence','Coquillages','Paix'],h:'#2A3A1A'},
+  // NATURE
+  {id:38,cat:'nature',lat:12.5833,lng:-13.5667,name:'Parc National du Niokolo-Koba',region:'Tambacounda',year:'UNESCO 1981',gps:'12.5833°N, 13.5667°W',desc:'Plus grand parc du Sénégal (9 130 km²). Derniers lions, éléphants, hippopotames et chimpanzés.',decol:'Territoire des Bassari et Peul déplacés lors de sa création. La décolonisation environnementale réclame la restitution des terres ancestrales.',tags:['Biodiversité','Lions','Éléphants','Terres ancestrales'],h:'#1A3A1A'},
+  {id:39,cat:'nature',lat:13.8500,lng:-16.7000,name:'Lac Rose (Retba)',region:'Thiès',year:'Patrimoine naturel',gps:'13.8500°N, 16.7000°W',desc:'Lac salé aux eaux roses (algues Dunaliella salina). Sel récolté à la main. Arrivée du Rallye Paris-Dakar.',decol:'Les travailleurs du sel — travail physique intense valorisé comme attraction touristique — incarnent la décolonisation économique à accomplir.',tags:['Lac salé','Sel','Tourisme','Économie'],h:'#3A1A2D'},
+  {id:40,cat:'nature',lat:13.4000,lng:-16.7333,name:'Forêt Tropicale de Casamance',region:'Casamance',year:'Classé 1970',gps:'13.4000°N, 16.7333°W',desc:'Forêt humide unique au Sénégal. Territoire traditionnel Diola.',decol:'40 ans de conflit pour les droits territoriaux Diola sur leurs forêts sacrées. Décolonisation forestière en cours.',tags:['Casamance','Diola','Forêt tropicale','Terres sacrées'],h:'#0A2A0A'},
+];
+
+let SITES = [...BASE_SITES];
+// Load community sites from localStorage
+try{
+  const saved = JSON.parse(localStorage.getItem('sr_sites')||'[]');
+  saved.forEach(s=>{ s.community=true; SITES.push(s); });
+}catch(e){}
+
+// ================================================================
+// STATE
+// ================================================================
+let map, mode='plan', lang='fr', sel=null, filter='all', aiHist=[];
+let curSite=null, mlM={}, nextId=1000;
+
+// ================================================================
+// MAP
+// ================================================================
+const OSM={version:8,sources:{o:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256}},layers:[{id:'o',type:'raster',source:'o'}]};
+const SAT={version:8,sources:{e:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256}},layers:[{id:'e',type:'raster',source:'e'}]};
+
+function initMap(){
+  map=new maplibregl.Map({container:'map',style:OSM,center:[14.5,14.2],zoom:5.5,maxZoom:18,touchZoomRotate:true,touchPitch:true});
+  map.addControl(new maplibregl.NavigationControl(),'bottom-right');
+  map.on('load',()=>{ addAllM(); updateCount(); renderList(); });
+}
+
+function addTerrain(){
+  if(!map.getSource('t')){
+    map.addSource('t',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15});
+  }
+  map.setTerrain({source:'t',exaggeration:1.8});
+}
+function rmTerrain(){ try{map.setTerrain(null);}catch(e){} }
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+m).classList.add('active');
+  const h=document.getElementById('hint3d');
+  if(m==='plan'){rmTerrain();map.setStyle(OSM);map.once('styledata',()=>restoreM());map.easeTo({pitch:0,bearing:0,duration:700});h.classList.remove('show');notif('Mode Plan 2D 🗺️');}
+  else if(m==='satellite'){rmTerrain();map.setStyle(SAT);map.once('styledata',()=>restoreM());map.easeTo({pitch:0,bearing:0,duration:700});h.classList.remove('show');notif('Mode Satellite 2D 🛰️');}
+  else{map.setStyle(SAT);map.once('styledata',()=>{addTerrain();restoreM();});map.easeTo({pitch:62,bearing:-15,duration:1100});h.classList.add('show');notif('Mode Satellite 3D 🧊 — Ctrl+glisser');}
+}
+
+function mkEl(s,isSel){
+  const sz=isSel?32:24,c=CC[s.cat]||'#888',el=document.createElement('div');
+  el.style.cssText=`width:${sz}px;height:${sz}px;background:${c};border:2.5px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s`;
+  const d=document.createElement('div');
+  d.style.cssText=`width:${sz*.32}px;height:${sz*.32}px;border-radius:50%;background:rgba(255,255,255,.9)`;
+  el.appendChild(d); return el;
+}
+
+function addMarker(s){
+  const el=mkEl(s,false);
+  const cat=CL[lang]?.[s.cat]||s.cat;
+  const comm=s.community?`<div class="community-badge">🌍 Communauté</div><br/>`:'';
+  const pop=new maplibregl.Popup({offset:16,maxWidth:'220px'}).setHTML(`<div class="lp">${comm}<div class="lp-cat" style="color:${CC[s.cat]}">${cat}</div><div class="lp-nm">${s.name}</div><div class="lp-ds">${s.desc}</div><div class="lp-gp">📍 ${s.gps}</div><div class="lp-bs"><button class="lp-b lp-d" onclick="selectSite(${s.id})">Voir →</button><button class="lp-b lp-m" onclick="window.open('https://maps.google.com/?q=${s.lat},${s.lng}','_blank')">Maps</button></div></div>`);
+  const m=new maplibregl.Marker({element:el}).setLngLat([s.lng,s.lat]).setPopup(pop).addTo(map);
+  el.addEventListener('click',()=>m.togglePopup());
+  mlM[s.id]={m,el,s};
+}
+function addAllM(){ SITES.forEach(s=>addMarker(s)); updateVis(); }
+function restoreM(){ Object.values(mlM).forEach(({m})=>{ if(!m._map) m.addTo(map); }); updateVis(); }
+
+function updateVis(){
+  const ids=new Set(getFiltered().map(s=>s.id));
+  SITES.forEach(s=>{ const e=mlM[s.id]; if(!e) return; const v=ids.has(s.id); e.el.style.opacity=v?'1':'0.08'; e.el.style.pointerEvents=v?'auto':'none'; const sz=sel===s.id?32:24; e.el.style.width=sz+'px'; e.el.style.height=sz+'px'; });
+}
+function updateCount(){ document.getElementById('hdr-count').textContent=SITES.length; }
+
+// ================================================================
+// FILTER + SEARCH
+// ================================================================
+function getFiltered(){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  return SITES.filter(s=>{
+    const cok=filter==='all'||s.cat===filter;
+    const qok=!q||[s.name,s.region,s.desc||'',s.decol||'',...(s.tags||[])].some(t=>(t||'').toLowerCase().includes(q));
+    return cok&&qok;
+  });
+}
+function setFilter(f,btn){ filter=f; document.querySelectorAll('.fp').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderList(); updateVis(); }
+function onSearch(){ renderList(); updateVis(); }
+function renderList(){
+  const fl=getFiltered(); const list=document.getElementById('site-list'); const empty=document.getElementById('empty');
+  if(!fl.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=fl.map(s=>{
+    const cat=CL[lang]?.[s.cat]||s.cat;
+    return `<div class="sc cat-${s.cat}${sel===s.id?' selected':''}" onclick="selectSite(${s.id})">${s.community?'<span style="font-size:8px;color:var(--gold)">🌍 Communauté </span>':''}<div class="sc-cat">${cat}</div><div class="sc-name">${s.name}</div><div class="sc-region"><i class="fa-solid fa-location-dot" style="font-size:8px"></i>${s.region}</div></div>`;
+  }).join('');
+}
+
+// ================================================================
+// SELECT SITE
+// ================================================================
+function selectSite(id){
+  sel=id; const s=SITES.find(x=>x.id===id); if(!s) return;
+  updateVis(); renderList();
+  map.flyTo({center:[s.lng,s.lat],zoom:13,duration:900,pitch:mode==='3d'?62:0,bearing:mode==='3d'?-15:0});
+  const cat=CL[lang]?.[s.cat]||s.cat;
+  document.getElementById('dp-hero').style.background=s.h||'#1A1714';
+  document.getElementById('dp-cat').textContent=cat; document.getElementById('dp-cat').style.color=CC[s.cat];
+  document.getElementById('dp-name').textContent=s.name;
+  document.getElementById('dp-year').textContent=s.year;
+  document.getElementById('dp-desc').textContent=s.desc||'';
+  document.getElementById('dp-decol').textContent=s.decol||'';
+  document.getElementById('dp-gps').textContent=s.gps;
+  document.getElementById('dp-map').href=`https://maps.google.com/?q=${s.lat},${s.lng}`;
+  document.getElementById('dp-tags').innerHTML=(s.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  aiHist=[]; document.getElementById('ai-msgs').innerHTML=`<div class="am bot">Je suis ton guide IA pour <strong>${s.name}</strong>. Pose une question !</div>`;
+  curSite=s;
+  document.getElementById('dp').classList.add('open');
+  document.getElementById('audio-fab').classList.add('visible');
+  setTimeout(()=>{ if(mlM[id]) mlM[id].m.togglePopup(); },500);
+  if(window.innerWidth<=768) closeSidebar();
+}
+function closePanel(){ document.getElementById('dp').classList.remove('open'); document.getElementById('audio-fab').classList.remove('visible'); stopSpeak(); sel=null; updateVis(); renderList(); }
+
+// ================================================================
+// AUDIO GUIDE
+// ================================================================
+let speaking=false;
+function speakSite(l){
+  if(!curSite) return;
+  stopSpeak();
+  const text=l==='fr'
+    ? `${curSite.name}. ${curSite.desc} ${curSite.decol||''}`
+    : `${curSite.name}. ${curSite.desc} ${curSite.decol||''}`;
+  if(!window.speechSynthesis){ notif('Audio non supporté sur ce navigateur'); return; }
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang=l==='fr'?'fr-FR':'en-US'; utter.rate=0.9; utter.pitch=1;
+  utter.onstart=()=>{ speaking=true; document.getElementById('audio-fab').classList.add('playing'); document.getElementById('audio-fr-btn').classList.toggle('playing',l==='fr'); document.getElementById('audio-en-btn').classList.toggle('playing',l==='en'); };
+  utter.onend=utter.onerror=()=>{ speaking=false; document.getElementById('audio-fab').classList.remove('playing'); document.getElementById('audio-fr-btn').classList.remove('playing'); document.getElementById('audio-en-btn').classList.remove('playing'); };
+  window.speechSynthesis.speak(utter);
+}
+function stopSpeak(){ if(window.speechSynthesis) window.speechSynthesis.cancel(); speaking=false; document.getElementById('audio-fab').classList.remove('playing'); ['fr','en'].forEach(l=>{ const b=document.getElementById('audio-'+l+'-btn'); if(b) b.classList.remove('playing'); }); }
+function toggleFabAudio(){ if(speaking) stopSpeak(); else if(curSite) speakSite(lang==='en'?'en':'fr'); }
+
+// ================================================================
+// AI CHAT
+// ================================================================
+async function sendAI(){
+  const inp=document.getElementById('ai-in'); const q=inp.value.trim();
+  if(!q||!curSite) return; inp.value='';
+  addM('user',q); document.getElementById('ai-go').disabled=true;
+  const ctx=`Lieu: ${curSite.name} (${curSite.region})\nCatégorie: ${curSite.cat}\nÉpoque: ${curSite.year}\nGPS: ${curSite.gps}\nHistoire: ${curSite.desc||''}\nContexte décolonial: ${curSite.decol||''}\nTags: ${(curSite.tags||[]).join(', ')}`;
+  const l=lang==='en'?'anglais':lang==='wo'?'wolof':'français';
+  const sys=`Tu es un guide expert en histoire africaine, art sénégalais et décolonisation pour des étudiants américains au Sénégal. Réponds en ${l}. Précis, passionné, accessible. Max 4 phrases courtes.\nSite actuel:\n${ctx}`;
+  const lid=addM('bot','...');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[...aiHist,{role:'user',content:q}]})});
+    const d=await r.json(); const rep=d.content?.[0]?.text||'Désolé, erreur.';
+    rmM(lid); addM('bot',rep); aiHist.push({role:'user',content:q},{role:'assistant',content:rep});
+  }catch(e){ rmM(lid); addM('bot','Erreur de connexion.'); }
+  document.getElementById('ai-go').disabled=false;
+}
+let mid=0;
+function addM(role,t){ const d=document.createElement('div'); d.className='am '+role; d.innerHTML=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'); d.id='m'+(++mid); document.getElementById('ai-msgs').appendChild(d); d.scrollIntoView({behavior:'smooth'}); return d.id; }
+function rmM(id){ const e=document.getElementById(id); if(e) e.remove(); }
+function quickQ(q){ document.getElementById('ai-in').value=q; sendAI(); }
+
+// ================================================================
+// ADD COMMUNITY SITE
+// ================================================================
+function openAddModal(){ document.getElementById('add-modal').classList.add('open'); }
+function closeAddModal(){ document.getElementById('add-modal').classList.remove('open'); }
+function submitSite(){
+  const name=document.getElementById('af-name').value.trim();
+  const cat=document.getElementById('af-cat').value;
+  const region=document.getElementById('af-region').value.trim();
+  const lat=parseFloat(document.getElementById('af-lat').value);
+  const lng=parseFloat(document.getElementById('af-lng').value);
+  const desc=document.getElementById('af-desc').value.trim();
+  const decol=document.getElementById('af-decol').value.trim();
+  const tags=document.getElementById('af-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!name||!region||isNaN(lat)||isNaN(lng)){ notif('⚠️ Remplis les champs obligatoires *'); return; }
+  const newSite={id:Date.now(),cat,lat,lng,name,region,year:'Ajouté par la communauté',gps:`${lat.toFixed(4)}°N, ${Math.abs(lng).toFixed(4)}°W`,desc:desc||'Site ajouté par la communauté.',decol:decol||'',tags,h:CC[cat]||'#1A1714',community:true};
+  SITES.push(newSite);
+  try{ const saved=JSON.parse(localStorage.getItem('sr_sites')||'[]'); saved.push(newSite); localStorage.setItem('sr_sites',JSON.stringify(saved)); }catch(e){}
+  addMarker(newSite); updateCount(); renderList(); updateVis();
+  closeAddModal();
+  ['af-name','af-region','af-lat','af-lng','af-desc','af-decol','af-tags'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  notif(`✅ "${name}" ajouté à la carte !`);
+  setTimeout(()=>selectSite(newSite.id),400);
+}
+
+// ================================================================
+// LANG + SIDEBAR + NOTIF
+// ================================================================
+function setLang(l,btn){ lang=l; document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderList(); notif(l==='fr'?'Langue : Français 🇫🇷':l==='en'?'Language: English 🇺🇸':'Xam-Xam: Wolof 🇸🇳'); }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('mob-open'); document.getElementById('mob-overlay').classList.toggle('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('mob-open'); document.getElementById('mob-overlay').classList.remove('show'); }
+function notif(msg){ const n=document.getElementById('notif'); n.textContent=msg; n.classList.add('show'); setTimeout(()=>n.classList.remove('show'),2400); }
+
+// ================================================================
+// INIT
+// ================================================================
+window.addEventListener('load',()=>{
+  document.getElementById('lf').style.width='100%';
+  setTimeout(()=>{ document.getElementById('loading').classList.add('hidden'); setTimeout(()=>{ const l=document.getElementById('loading'); if(l) l.remove(); },500); },2000);
+  initMap();
+  document.getElementById('ai-in').addEventListener('keydown',e=>{ if(e.key==='Enter') sendAI(); });
+  document.getElementById('add-modal').addEventListener('click',e=>{ if(e.target===document.getElementById('add-modal')) closeAddModal(); });
+  // Handle iOS safe area
+  document.documentElement.style.setProperty('--safe-bot', `${window.screen.height - window.innerHeight}px`);
+});
+</script>
+</body>
+</html>
